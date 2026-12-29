@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Media pembelajaran interaktif Bahasa Prancis SMA dengan tiga niveau: A1, A2, dan B1." />
+  <title>Bonjour! — Bahasa Prancis SMA</title>
+  <style>
+    :root {
+      --navy: #11213f;
+      --blue: #2764d8;
+      --blue-2: #4e8cff;
+      --red: #e74a5d;
+      --cream: #fffaf0;
+      --paper: #ffffff;
+      --ink: #1e2635;
+      --muted: #687286;
+      --line: #dce3ef;
+      --green: #1f9d72;
+      --yellow: #f0b429;
+      --shadow: 0 14px 36px rgba(26, 45, 84, .12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(78,140,255,.13), transparent 28%),
+        radial-gradient(circle at 100% 10%, rgba(231,74,93,.1), transparent 25%),
+        #f4f7fc;
+      min-height: 100vh;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(39,100,216,.25);
+      outline-offset: 2px;
+    }
+
+    .app-shell { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: linear-gradient(165deg, #10203e, #172d57 70%, #203c70);
+      color: white;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
+    .brand-mark {
+      width: 48px; height: 48px; border-radius: 16px;
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 20px;
+      color: white;
+      background: linear-gradient(135deg, var(--blue-2) 0 50%, var(--red) 50% 100%);
+      box-shadow: 0 8px 20px rgba(0,0,0,.2);
+    }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: #bec9dc; }
+
+    .nav-list { display: grid; gap: 7px; }
+    .nav-btn {
+      border: 0; background: transparent; color: #dce5f5;
+      display: flex; align-items: center; gap: 12px;
+      text-align: left; padding: 12px 14px; border-radius: 14px;
+      transition: .2s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,.08); color: white; transform: translateX(2px); }
+    .nav-btn.active { background: white; color: var(--navy); font-weight: 750; box-shadow: 0 8px 20px rgba(0,0,0,.16); }
+    .nav-icon { width: 26px; text-align: center; font-size: 19px; }
+
+    .sidebar-progress {
+      margin-top: auto;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      background: rgba(255,255,255,.07);
+    }
+    .sidebar-progress small { color: #c4cee0; }
+    .progress-track { height: 9px; background: rgba(255,255,255,.14); border-radius: 20px; overflow: hidden; margin: 10px 0 7px; }
+    .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, #6aa2ff, #ffd0d6); border-radius: inherit; transition: width .4s ease; }
+
+    .main { padding: 26px clamp(18px, 3vw, 46px) 50px; overflow-x: hidden; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .mobile-menu { display: none; }
+    .user-chip { display: flex; align-items: center; gap: 11px; background: white; padding: 8px 13px 8px 8px; border-radius: 999px; box-shadow: var(--shadow); }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #e8effd; font-weight: 800; color: var(--blue); }
+    .streak { font-weight: 800; color: #a85f00; background: #fff4cf; padding: 9px 13px; border-radius: 999px; }
+
+    .view { display: none; animation: fade .25s ease; }
+    .view.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    .hero {
+      background: linear-gradient(120deg, #1e4fae, #2d70ed 55%, #4d91ff);
+      color: white;
+      border-radius: 30px;
+      padding: clamp(25px, 4vw, 45px);
+      min-height: 280px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(27,84,190,.25);
+      display: grid;
+      grid-template-columns: 1.35fr .65fr;
+      align-items: center;
+      gap: 20px;
+    }
+    .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.09); }
+    .hero::before { width: 260px; height: 260px; right: -80px; top: -95px; }
+    .hero::after { width: 190px; height: 190px; right: 110px; bottom: -130px; }
+    .hero h2 { font-size: clamp(30px, 5vw, 55px); line-height: 1.03; margin: 0 0 13px; max-width: 680px; letter-spacing: -.03em; }
+    .hero p { color: #e9f0ff; font-size: 17px; line-height: 1.65; max-width: 680px; margin-bottom: 24px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      border: 0; border-radius: 13px; padding: 11px 16px;
+      font-weight: 750; transition: .2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: white; color: var(--blue); box-shadow: 0 8px 18px rgba(0,0,0,.14); }
+    .btn-secondary { background: rgba(255,255,255,.13); color: white; border: 1px solid rgba(255,255,255,.28); }
+    .btn-blue { background: var(--blue); color: white; }
+    .btn-soft { background: #edf3ff; color: var(--blue); }
+    .btn-red { background: #fff0f2; color: #c63045; }
+    .btn-green { background: #e9f8f2; color: #157956; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    .eiffel {
+      position: relative; z-index: 2; min-height: 210px; display: grid; place-items: center;
+      font-size: 142px; filter: drop-shadow(0 15px 16px rgba(0,0,0,.2)); transform: rotate(2deg);
+    }
+
+    .section-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 31px 0 15px; }
+    .section-title h2, .section-title h3 { margin: 0; }
+    .section-title p { margin: 5px 0 0; color: var(--muted); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+    .stat-card, .card {
+      background: var(--paper); border: 1px solid rgba(220,227,239,.8);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .stat-card { padding: 20px; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; }
+    .stat-icon { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: #eef3fd; font-size: 20px; }
+    .stat-card strong { display: block; font-size: 26px; margin-top: 14px; }
+    .stat-card span { color: var(--muted); font-size: 13px; }
+
+    .module-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+    .module-card { padding: 20px; position: relative; overflow: hidden; transition: .2s ease; }
+    .module-card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(26,45,84,.16); }
+    .module-card.locked { opacity: .65; }
+    .module-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .module-icon { width: 49px; height: 49px; border-radius: 16px; background: #edf3ff; display: grid; place-items: center; font-size: 23px; }
+    .tag { padding: 6px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #eef7f3; color: #18805d; }
+    .module-card h3 { margin: 17px 0 7px; }
+    .module-card p { color: var(--muted); line-height: 1.55; min-height: 48px; font-size: 14px; }
+    .module-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin: 17px 0 14px; }
+
+    .page-head { margin-bottom: 20px; }
+    .page-head h2 { font-size: clamp(28px, 4vw, 42px); margin: 0 0 7px; }
+    .page-head p { color: var(--muted); margin: 0; }
+
+    .lesson-layout { display: grid; grid-template-columns: 260px 1fr; gap: 18px; }
+    .lesson-menu { padding: 12px; height: fit-content; position: sticky; top: 20px; }
+    .lesson-menu button {
+      width: 100%; border: 0; background: transparent; text-align: left; padding: 12px; border-radius: 12px; color: var(--muted); margin-bottom: 4px;
+    }
+    .lesson-menu button.active { background: #edf3ff; color: var(--blue); font-weight: 800; }
+    .lesson-panel { padding: clamp(20px, 3vw, 32px); min-height: 460px; }
+    .lesson-panel h3 { margin-top: 0; font-size: 27px; }
+    .objective { background: #fff8e3; border-left: 4px solid var(--yellow); padding: 14px 16px; border-radius: 0 13px 13px 0; margin: 18px 0; }
+    .phrase-list { display: grid; gap: 10px; margin-top: 19px; }
+    .phrase-row { display: grid; grid-template-columns: 1fr 1fr 44px; gap: 10px; align-items: center; padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; }
+    .phrase-row strong { color: var(--navy); }
+    .phrase-row span { color: var(--muted); }
+    .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 0; background: #edf3ff; color: var(--blue); }
+
+    .grammar-box { margin-top: 18px; padding: 18px; background: #f7f9fc; border-radius: 16px; }
+    .grammar-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .grammar-table th, .grammar-table td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; }
+
+    .flash-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 18px; }
+    .flash-stage { padding: 25px; min-height: 460px; display: grid; place-items: center; }
+    .flash-card {
+      width: min(520px, 100%); height: 290px; perspective: 1200px; cursor: pointer;
+    }
+    .flash-inner { position: relative; width: 100%; height: 100%; transition: transform .6s; transform-style: preserve-3d; }
+    .flash-card.flipped .flash-inner { transform: rotateY(180deg); }
+    .flash-face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      display: grid; place-items: center; text-align: center; padding: 30px;
+      border-radius: 26px; box-shadow: 0 20px 40px rgba(23,45,87,.16);
+      border: 1px solid #d9e3f3;
+    }
+    .flash-front { background: linear-gradient(145deg, #fff, #edf4ff); }
+    .flash-back { transform: rotateY(180deg); background: linear-gradient(145deg, #fff, #fff2f4); }
+    .flash-word { font-size: clamp(33px, 7vw, 64px); font-weight: 900; color: var(--navy); }
+    .flash-hint { color: var(--muted); margin-top: 8px; }
+    .flash-controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+    .vocab-list { padding: 18px; max-height: 460px; overflow: auto; }
+    .vocab-item { padding: 11px 5px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 10px; }
+    .vocab-item small { color: var(--muted); }
+
+    .dialogue-card { padding: 25px; }
+    .dialogue-scene { display: grid; gap: 12px; margin: 22px 0; }
+    .bubble { max-width: 78%; padding: 14px 16px; border-radius: 18px; line-height: 1.55; }
+    .bubble.left { background: #edf3ff; border-bottom-left-radius: 5px; }
+    .bubble.right { background: #fff0f2; border-bottom-right-radius: 5px; margin-left: auto; }
+    .speaker { font-weight: 850; display: block; margin-bottom: 4px; }
+    .translation { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .pronunciation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .practice-card { padding: 24px; }
+    .practice-target { font-size: 27px; font-weight: 900; color: var(--navy); padding: 20px; text-align: center; background: #f7f9fd; border-radius: 17px; margin: 17px 0; }
+    .record-status { min-height: 76px; padding: 15px; border-radius: 14px; background: #f7f9fc; color: var(--muted); margin-top: 14px; }
+    .meter { display: flex; gap: 4px; align-items: end; height: 75px; padding: 12px 0; }
+    .meter span { flex: 1; height: 12%; background: #cbd8ed; border-radius: 5px; transition: .15s; }
+    .meter.active span:nth-child(2n) { height: 80%; }
+    .meter.active span:nth-child(3n) { height: 45%; }
+    .meter.active span:nth-child(5n) { height: 100%; }
+
+    .quiz-wrap { max-width: 800px; margin: 0 auto; }
+    .quiz-card { padding: clamp(22px, 4vw, 38px); }
+    .quiz-progress { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+    .quiz-card h3 { font-size: 25px; line-height: 1.4; }
+    .answers { display: grid; gap: 11px; margin: 23px 0; }
+    .answer-btn { border: 1px solid var(--line); background: white; padding: 14px 16px; border-radius: 14px; text-align: left; transition: .15s; }
+    .answer-btn:hover { border-color: #9ebcf5; background: #f6f9ff; }
+    .answer-btn.correct { background: #e8f7f1; border-color: #73c7aa; color: #126b4d; }
+    .answer-btn.wrong { background: #fff0f2; border-color: #ee98a5; color: #a52639; }
+    .feedback { min-height: 30px; font-weight: 750; }
+    .quiz-result { text-align: center; padding: 20px 0; }
+    .score-circle { width: 135px; height: 135px; border-radius: 50%; margin: 0 auto 18px; display: grid; place-items: center; background: conic-gradient(var(--blue) var(--score-angle), #e7edf7 0); position: relative; }
+    .score-circle::after { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: white; }
+    .score-circle strong { position: relative; z-index: 1; font-size: 30px; }
+
+    .progress-layout { display: grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
+    .progress-card { padding: 24px; }
+    .skill-row { display: grid; grid-template-columns: 130px 1fr 45px; gap: 12px; align-items: center; margin: 16px 0; }
+    .skill-track { height: 11px; background: #e9edf4; border-radius: 20px; overflow: hidden; }
+    .skill-fill { height: 100%; background: linear-gradient(90deg, var(--blue), #6ca1ff); border-radius: inherit; }
+    .badge-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+    .badge { border: 1px solid var(--line); padding: 15px; border-radius: 15px; text-align: center; }
+    .badge.locked { filter: grayscale(1); opacity: .45; }
+    .badge span { font-size: 34px; display: block; }
+
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 80; background: #152744; color: white; border-radius: 14px; padding: 13px 16px; box-shadow: 0 14px 35px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transform: translateY(15px); transition: .25s; }
+    .toast.show { opacity: 1; transform: none; }
+
+
+    .level-picker {
+      display: flex; align-items: center; gap: 9px;
+      background: white; padding: 7px 9px 7px 13px;
+      border-radius: 999px; box-shadow: var(--shadow);
+      color: var(--muted); font-size: 13px; font-weight: 750;
+    }
+    .level-picker select {
+      border: 0; background: #edf3ff; color: var(--blue);
+      border-radius: 999px; padding: 8px 30px 8px 12px; font-weight: 850;
+    }
+    .level-overview {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px; margin-top: 20px;
+    }
+    .level-card {
+      border: 1px solid var(--line); background: white;
+      border-radius: 20px; padding: 18px; text-align: left;
+      box-shadow: var(--shadow); transition: .2s ease;
+    }
+    .level-card:hover { transform: translateY(-3px); border-color: #9ebcf5; }
+    .level-card.active { border: 2px solid var(--blue); background: linear-gradient(145deg,#fff,#edf4ff); }
+    .level-card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .level-number {
+      width: 42px; height: 42px; border-radius: 14px;
+      display:grid; place-items:center; background:#edf3ff; color:var(--blue);
+      font-weight:900;
+    }
+    .level-card.active .level-number { background:var(--blue); color:white; }
+    .level-card h3 { margin: 14px 0 5px; }
+    .level-card p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; min-height:40px; }
+    .level-mini-progress { margin-top:13px; }
+    .level-mini-progress small { color:var(--muted); }
+    .level-summary-grid {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px; margin-bottom:18px;
+    }
+    .level-summary-card { padding:18px; }
+    .level-summary-card.active { border:2px solid var(--blue); }
+    .level-summary-card h3 { margin:0 0 5px; }
+    .level-summary-card p { margin:0 0 13px; color:var(--muted); font-size:13px; }
+    .level-badge {
+      display:inline-flex; align-items:center; gap:6px; padding:6px 10px;
+      border-radius:999px; background:#edf3ff; color:var(--blue);
+      font-size:11px; font-weight:900; letter-spacing:.03em;
+    }
+    .module-card .level-badge { margin-top:8px; }
+
+    .mobile-overlay { display: none; }
+
+    @media (max-width: 1050px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .module-grid { grid-template-columns: repeat(2, 1fr); }
+      .level-overview, .level-summary-grid { grid-template-columns: 1fr; }
+      .flash-wrap, .progress-layout { grid-template-columns: 1fr; }
+      .vocab-list { max-height: 300px; }
+    }
+
+    @media (max-width: 820px) {
+      .app-shell { display: block; }
+      .sidebar { position: fixed; left: -290px; transition: left .25s; width: 270px; }
+      .sidebar.open { left: 0; }
+      .mobile-overlay { display: block; position: fixed; inset: 0; z-index: 15; background: rgba(11,23,45,.45); opacity: 0; pointer-events: none; transition: .2s; }
+      .mobile-overlay.show { opacity: 1; pointer-events: auto; }
+      .mobile-menu { display: grid; place-items: center; border: 0; width: 42px; height: 42px; background: white; border-radius: 13px; box-shadow: var(--shadow); }
+      .hero { grid-template-columns: 1fr; }
+      .eiffel { display: none; }
+      .lesson-layout { grid-template-columns: 1fr; }
+      .lesson-menu { position: static; display: flex; gap: 6px; overflow-x: auto; }
+      .lesson-menu button { min-width: max-content; }
+      .pronunciation-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .main { padding: 16px 14px 38px; }
+      .topbar { margin-bottom: 16px; flex-wrap:wrap; }
+      .level-picker { order:3; width:100%; justify-content:space-between; }
+      .level-picker select { flex:1; }
+      .user-chip div:last-child { display: none; }
+      .stats-grid, .module-grid { grid-template-columns: 1fr; }
+      .phrase-row { grid-template-columns: 1fr 44px; }
+      .phrase-row span { grid-column: 1 / 2; }
+      .skill-row { grid-template-columns: 95px 1fr 38px; font-size: 13px; }
+      .bubble { max-width: 92%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-overlay" id="overlay"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">FR</div>
+        <div><h1>Bonjour!</h1><p>Bahasa Prancis SMA</p></div>
+      </div>
+      <nav class="nav-list" aria-label="Navigasi utama">
+        <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">⌂</span>Beranda</button>
+        <button class="nav-btn" data-view="lessons"><span class="nav-icon">▤</span>Materi</button>
+        <button class="nav-btn" data-view="vocabulary"><span class="nav-icon">◆</span>Kosakata</button>
+        <button class="nav-btn" data-view="dialogue"><span class="nav-icon">☵</span>Dialog</button>
+        <button class="nav-btn" data-view="pronunciation"><span class="nav-icon">◉</span>Pelafalan</button>
+        <button class="nav-btn" data-view="quiz"><span class="nav-icon">✓</span>Kuis</button>
+        <button class="nav-btn" data-view="progress"><span class="nav-icon">↗</span>Progres</button>
+      </nav>
+      <div class="sidebar-progress">
+        <small>Progres keseluruhan</small>
+        <div class="progress-track"><div class="progress-fill" id="sideProgress"></div></div>
+        <strong id="sideProgressText">0%</strong>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button>
+        <div class="streak">🔥 <span id="streakCount">1</span> hari belajar</div>
+        <label class="level-picker" for="levelSelect">
+          <span>Pilih niveau</span>
+          <select id="levelSelect" aria-label="Pilih niveau pembelajaran">
+            <option value="1">Niveau 1 · A1</option>
+            <option value="2">Niveau 2 · A2</option>
+            <option value="3">Niveau 3 · B1</option>
+          </select>
+        </label>
+        <div class="user-chip">
+          <div class="avatar">S</div>
+          <div><strong>Siswa SMA</strong><br><small id="userLevel" style="color:var(--muted)">Niveau 1 · A1</small></div>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboard">
+        <div class="hero">
+          <div style="position:relative;z-index:2">
+            <div id="heroEyebrow" style="font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:#dbe7ff">Niveau 1 · A1 Débutant</div>
+            <h2 id="heroTitle">Commencez à parler français.</h2>
+            <p id="heroDescription">Bangun fondasi komunikasi dasar melalui ungkapan sehari-hari, tata bahasa inti, dan latihan audio.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-go="lessons">Mulai Belajar →</button>
+              <button class="btn btn-secondary" data-go="quiz">Tes Kemampuan</button>
+            </div>
+          </div>
+          <div class="eiffel" aria-hidden="true">🗼</div>
+        </div>
+
+        <div class="level-overview" id="levelOverview" aria-label="Daftar niveau pembelajaran"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-top"><div class="stat-icon">📘</div><span>Materi</span></div><strong id="statLessons">0/6</strong><span>modul selesai</span></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-icon">💬</div><span>Kosakata</span></div><strong id="statWords">0</strong><span>kata dikuasai</span></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-icon">⭐</div><span>Poin</span></div><strong id="statPoints">0</strong><span>total XP</span></div>
+          <div class="stat-card"><div class="stat-top"><div class="stat-icon">🎯</div><span>Nilai</span></div><strong id="statScore">—</strong><span>kuis terakhir</span></div>
+        </div>
+
+        <div class="section-title"><div><h2 id="moduleHeading">Modul Niveau 1</h2><p id="moduleSubheading">Pilih topik sesuai kebutuhan belajar.</p></div></div>
+        <div class="module-grid" id="dashboardModules"></div>
+      </section>
+
+      <section class="view" id="lessons">
+        <div class="page-head"><h2>Materi Pembelajaran</h2><p id="lessonsSub">Enam modul Niveau 1 untuk membangun komunikasi dasar.</p></div>
+        <div class="lesson-layout">
+          <div class="card lesson-menu" id="lessonMenu"></div>
+          <article class="card lesson-panel" id="lessonPanel"></article>
+        </div>
+      </section>
+
+      <section class="view" id="vocabulary">
+        <div class="page-head"><h2>Kartu Kosakata</h2><p id="vocabularySub">Kosakata Niveau 1. Klik kartu untuk melihat arti dan contoh.</p></div>
+        <div class="flash-wrap">
+          <div class="card flash-stage">
+            <div>
+              <div class="flash-card" id="flashCard" tabindex="0" role="button" aria-label="Balik kartu kosakata">
+                <div class="flash-inner">
+                  <div class="flash-face flash-front"><div><div class="flash-word" id="flashFrench"></div><div class="flash-hint">Klik untuk melihat arti</div></div></div>
+                  <div class="flash-face flash-back"><div><div class="flash-word" id="flashIndo"></div><div class="flash-hint" id="flashExample"></div></div></div>
+                </div>
+              </div>
+              <div class="flash-controls">
+                <button class="btn btn-soft" id="prevCard">← Sebelumnya</button>
+                <button class="btn btn-blue" id="speakCard">🔊 Dengarkan</button>
+                <button class="btn btn-green" id="masterCard">✓ Sudah Kuasai</button>
+                <button class="btn btn-soft" id="nextCard">Berikutnya →</button>
+              </div>
+            </div>
+          </div>
+          <aside class="card vocab-list">
+            <div class="section-title" style="margin-top:0"><div><h3>Daftar Kata</h3><p id="vocabCounter">0 kata dikuasai</p></div></div>
+            <div id="vocabList"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="dialogue">
+        <div class="page-head"><h2>Simulasi Dialog</h2><p id="dialogueSub">Dialog Niveau 1 dalam situasi komunikasi dasar.</p></div>
+        <div class="card dialogue-card">
+          <label for="sceneSelect"><strong>Pilih situasi:</strong></label>
+          <select id="sceneSelect" style="margin-left:8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px"></select>
+          <div class="dialogue-scene" id="dialogueScene"></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-blue" id="playDialogue">▶ Putar Dialog</button>
+            <button class="btn btn-soft" id="toggleTranslation">Tampilkan/Sembunyikan Arti</button>
+          </div>
+          <div class="grammar-box" id="responseBox"></div>
+        </div>
+      </section>
+
+      <section class="view" id="pronunciation">
+        <div class="page-head"><h2>Laboratorium Pelafalan</h2><p id="pronunciationSub">Latihan bunyi dan kalimat Niveau 1.</p></div>
+        <div class="pronunciation-grid">
+          <div class="card practice-card">
+            <h3>Latihan Ucap</h3>
+            <p style="color:var(--muted)">Target kalimat:</p>
+            <div class="practice-target" id="pronunciationTarget">Bonjour, je m'appelle Sophie.</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-blue" id="listenTarget">🔊 Dengarkan</button>
+              <button class="btn btn-red" id="recordBtn">🎙 Mulai Rekam</button>
+              <button class="btn btn-soft" id="nextTarget">Kalimat Berikutnya</button>
+            </div>
+            <div class="record-status" id="recordStatus">Tekan “Mulai Rekam”, lalu ucapkan kalimat target.</div>
+          </div>
+          <div class="card practice-card">
+            <h3>Visualisasi Suara</h3>
+            <div class="meter" id="meter"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="grammar-box">
+              <strong>Tips:</strong>
+              <ul style="line-height:1.8;color:var(--muted)">
+                <li>Huruf <em>r</em> diucapkan dari tenggorokan.</li>
+                <li>Konsonan akhir sering tidak dibunyikan.</li>
+                <li>Perhatikan liaison, misalnya <em>vous avez</em>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="quiz">
+        <div class="page-head"><h2>Kuis Interaktif</h2><p id="quizSub">Uji kompetensi Niveau 1: kosakata, tata bahasa, dan ungkapan.</p></div>
+        <div class="quiz-wrap"><div class="card quiz-card" id="quizCard"></div></div>
+      </section>
+
+      <section class="view" id="progress">
+        <div class="page-head"><h2>Progres Belajar</h2><p>Data tersimpan otomatis di browser perangkat ini.</p></div>
+        <div class="level-summary-grid" id="levelProgressSummary"></div>
+        <div class="progress-layout">
+          <div class="card progress-card">
+            <h3>Penguasaan Kompetensi</h3>
+            <div id="skillsChart"></div>
+            <button class="btn btn-red" id="resetProgress" style="margin-top:15px">Reset Progres</button>
+          </div>
+          <div class="card progress-card">
+            <h3>Lencana</h3>
+            <div class="badge-grid" id="badgeGrid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const levelInfo = {
+      1: {
+        cefr: 'A1', name: 'Débutant', label: 'Niveau 1',
+        title: 'Commencez à parler français.',
+        description: 'Bangun fondasi komunikasi dasar melalui ungkapan sehari-hari, tata bahasa inti, dan latihan audio.',
+        goal: 'Menyapa, memperkenalkan diri, dan berkomunikasi dalam situasi sangat sederhana.'
+      },
+      2: {
+        cefr: 'A2', name: 'Élémentaire', label: 'Niveau 2',
+        title: 'Développez votre autonomie.',
+        description: 'Perluas kemampuan untuk menangani perjalanan, belanja, kesehatan, tempat tinggal, dan rencana pribadi.',
+        goal: 'Berinteraksi dalam rutinitas sehari-hari dan menceritakan pengalaman sederhana.'
+      },
+      3: {
+        cefr: 'B1', name: 'Intermédiaire', label: 'Niveau 3',
+        title: 'Exprimez vos idées clairement.',
+        description: 'Latih kemampuan menyampaikan opini, berargumentasi, memahami isu, dan berbicara lebih spontan.',
+        goal: 'Menjelaskan pendapat, pengalaman, tujuan, serta isu sosial dengan struktur yang lebih kompleks.'
+      }
+    };
+
+    const modules = [
+      {
+        id:'n1-salutations', level:1, icon:'👋', title:'Salutations', subtitle:'Sapaan dan perpisahan', duration:'15 menit',
+        objective:'Siswa mampu menggunakan ungkapan sapaan formal dan informal dalam konteks yang tepat.',
+        phrases:[['Bonjour !','Selamat pagi/siang!'],['Salut !','Hai!'],['Bonsoir !','Selamat malam!'],['Au revoir !','Sampai jumpa!'],['À bientôt !','Sampai segera!'],['Comment allez-vous ?','Apa kabar? (formal)']],
+        grammar:'<strong>Tu atau vous?</strong><p>Gunakan <em>tu</em> untuk teman sebaya atau orang dekat. Gunakan <em>vous</em> untuk orang yang dihormati, belum dikenal, atau lebih dari satu orang.</p>'
+      },
+      {
+        id:'n1-identity', level:1, icon:'🪪', title:'Se présenter', subtitle:'Memperkenalkan diri', duration:'20 menit',
+        objective:'Siswa mampu menyebutkan nama, usia, asal, dan kebangsaan.',
+        phrases:[['Je m’appelle Rina.','Nama saya Rina.'],['J’ai seize ans.','Saya berumur enam belas tahun.'],['Je suis indonésien(ne).','Saya orang Indonesia.'],['J’habite à Bandung.','Saya tinggal di Bandung.'],['Enchanté(e).','Senang berkenalan.']],
+        grammar:'<strong>Verba être dan avoir</strong><table class="grammar-table"><tr><th>Subjek</th><th>Être</th><th>Avoir</th></tr><tr><td>Je</td><td>suis</td><td>ai</td></tr><tr><td>Tu</td><td>es</td><td>as</td></tr><tr><td>Il/Elle</td><td>est</td><td>a</td></tr><tr><td>Nous</td><td>sommes</td><td>avons</td></tr><tr><td>Vous</td><td>êtes</td><td>avez</td></tr><tr><td>Ils/Elles</td><td>sont</td><td>ont</td></tr></table>'
+      },
+      {
+        id:'n1-family', level:1, icon:'👨‍👩‍👧', title:'La famille', subtitle:'Keluarga dan sifat', duration:'20 menit',
+        objective:'Siswa mampu memperkenalkan anggota keluarga dan mendeskripsikan sifat sederhana.',
+        phrases:[['Voici ma famille.','Ini keluarga saya.'],['C’est mon père.','Ini ayah saya.'],['J’ai deux sœurs.','Saya mempunyai dua saudara perempuan.'],['Ma mère est gentille.','Ibu saya baik.'],['Mon frère est sportif.','Saudara laki-laki saya atletis.']],
+        grammar:'<strong>Adjektiva posesif</strong><p><em>Mon/ma/mes</em> berarti “milik saya”, sedangkan <em>ton/ta/tes</em> berarti “milik kamu”. Bentuk mengikuti gender dan jumlah benda yang dimiliki.</p>'
+      },
+      {
+        id:'n1-school', level:1, icon:'🏫', title:'Au lycée', subtitle:'Kegiatan di sekolah', duration:'25 menit',
+        objective:'Siswa mampu menyebutkan mata pelajaran, jadwal, dan aktivitas di sekolah.',
+        phrases:[['J’étudie le français.','Saya belajar Bahasa Prancis.'],['J’aime les mathématiques.','Saya suka matematika.'],['Le cours commence à huit heures.','Pelajaran mulai pukul delapan.'],['Où est la bibliothèque ?','Di mana perpustakaan?'],['J’ai cours lundi.','Saya ada pelajaran hari Senin.']],
+        grammar:'<strong>Menyatakan kesukaan</strong><p>Gunakan <em>j’aime</em>, <em>j’adore</em>, <em>je n’aime pas</em>, dan <em>je déteste</em> untuk menyatakan tingkat kesukaan.</p>'
+      },
+      {
+        id:'n1-routine', level:1, icon:'⏰', title:'La routine', subtitle:'Rutinitas harian', duration:'25 menit',
+        objective:'Siswa mampu menceritakan rutinitas dan menyebutkan waktu.',
+        phrases:[['Je me lève à six heures.','Saya bangun pukul enam.'],['Je prends le petit déjeuner.','Saya sarapan.'],['Je vais à l’école.','Saya pergi ke sekolah.'],['Je fais mes devoirs.','Saya mengerjakan PR.'],['Je me couche à dix heures.','Saya tidur pukul sepuluh.']],
+        grammar:'<strong>Verba pronominal</strong><p>Pada <em>se lever</em>, bentuknya menjadi: je <em>me</em> lève, tu <em>te</em> lèves, il/elle <em>se</em> lève.</p>'
+      },
+      {
+        id:'n1-cafe', level:1, icon:'🥐', title:'Au café', subtitle:'Memesan makanan', duration:'25 menit',
+        objective:'Siswa mampu memesan makanan/minuman dan menanyakan harga secara sopan.',
+        phrases:[['Je voudrais un croissant.','Saya ingin sebuah croissant.'],['Un café, s’il vous plaît.','Satu kopi, tolong.'],['Combien ça coûte ?','Berapa harganya?'],['L’addition, s’il vous plaît.','Tagihannya, tolong.'],['C’est délicieux !','Ini lezat!']],
+        grammar:'<strong>Ungkapan sopan</strong><p><em>Je voudrais...</em> lebih sopan daripada <em>je veux...</em>. Tambahkan <em>s’il vous plaît</em> ketika meminta sesuatu.</p>'
+      },
+
+      {
+        id:'n2-travel', level:2, icon:'🚆', title:'Voyager', subtitle:'Transportasi dan perjalanan', duration:'30 menit',
+        objective:'Siswa mampu membeli tiket, memahami jadwal, dan menjelaskan perjalanan.',
+        phrases:[['Je voudrais un aller-retour pour Lyon.','Saya ingin tiket pulang-pergi ke Lyon.'],['À quelle heure part le train ?','Pukul berapa kereta berangkat?'],['Le train a vingt minutes de retard.','Kereta terlambat dua puluh menit.'],['Je suis arrivé hier soir.','Saya tiba tadi malam.'],['Où faut-il changer de ligne ?','Di mana harus berganti jalur?']],
+        grammar:'<strong>Passé composé dengan être</strong><p>Verba perpindahan tertentu menggunakan <em>être</em>: je suis allé(e), nous sommes arrivé(e)s. Partisip lampau menyesuaikan gender dan jumlah subjek.</p>'
+      },
+      {
+        id:'n2-shopping', level:2, icon:'🛍️', title:'Faire des achats', subtitle:'Belanja dan pakaian', duration:'30 menit',
+        objective:'Siswa mampu menanyakan ukuran, warna, harga, dan menyampaikan pilihan.',
+        phrases:[['Je cherche une veste noire.','Saya mencari jaket hitam.'],['Vous avez une taille plus grande ?','Apakah ada ukuran lebih besar?'],['Est-ce que je peux l’essayer ?','Bolehkah saya mencobanya?'],['Cette chemise me va bien.','Kemeja ini cocok untuk saya.'],['Je vais la prendre.','Saya akan membelinya.']],
+        grammar:'<strong>Pronom objek langsung</strong><p>Gunakan <em>le, la, les</em> untuk menggantikan benda yang telah disebut: Cette veste ? Je <em>la</em> prends.</p>'
+      },
+      {
+        id:'n2-health', level:2, icon:'🩺', title:'La santé', subtitle:'Kesehatan dan keluhan', duration:'30 menit',
+        objective:'Siswa mampu menjelaskan gejala sederhana dan memahami saran kesehatan.',
+        phrases:[['J’ai mal à la tête.','Kepala saya sakit.'],['Depuis quand avez-vous de la fièvre ?','Sejak kapan Anda demam?'],['Vous devriez vous reposer.','Anda sebaiknya beristirahat.'],['Prenez ce médicament deux fois par jour.','Minum obat ini dua kali sehari.'],['Je me sens mieux.','Saya merasa lebih baik.']],
+        grammar:'<strong>Memberi saran</strong><p>Gunakan <em>devoir</em> dalam conditionnel: vous <em>devriez</em> vous reposer. Bentuk ini terdengar lebih halus daripada perintah langsung.</p>'
+      },
+      {
+        id:'n2-home', level:2, icon:'🏠', title:'Le logement', subtitle:'Rumah dan lingkungan', duration:'30 menit',
+        objective:'Siswa mampu mendeskripsikan tempat tinggal dan membandingkan lingkungan.',
+        phrases:[['J’habite dans un appartement lumineux.','Saya tinggal di apartemen yang terang.'],['Il y a deux chambres et un balcon.','Ada dua kamar dan sebuah balkon.'],['Mon quartier est plus calme que le centre-ville.','Lingkungan saya lebih tenang daripada pusat kota.'],['Le loyer est assez cher.','Harga sewanya cukup mahal.'],['Nous avons déménagé le mois dernier.','Kami pindah bulan lalu.']],
+        grammar:'<strong>Perbandingan</strong><p>Gunakan <em>plus... que</em>, <em>moins... que</em>, dan <em>aussi... que</em> untuk membandingkan sifat atau keadaan.</p>'
+      },
+      {
+        id:'n2-holidays', level:2, icon:'🏖️', title:'Les vacances', subtitle:'Menceritakan pengalaman', duration:'35 menit',
+        objective:'Siswa mampu menceritakan kegiatan dan kesan masa lalu secara runtut.',
+        phrases:[['L’été dernier, je suis allé à Bali.','Musim panas lalu, saya pergi ke Bali.'],['Nous avons visité plusieurs musées.','Kami mengunjungi beberapa museum.'],['Il faisait beau tous les jours.','Cuacanya cerah setiap hari.'],['J’ai beaucoup aimé la cuisine locale.','Saya sangat menyukai kuliner lokal.'],['C’était une expérience inoubliable.','Itu pengalaman yang tak terlupakan.']],
+        grammar:'<strong>Passé composé dan imparfait</strong><p><em>Passé composé</em> menyatakan peristiwa selesai; <em>imparfait</em> memberi latar, kebiasaan, atau deskripsi masa lalu.</p>'
+      },
+      {
+        id:'n2-plans', level:2, icon:'📅', title:'Les projets', subtitle:'Rencana dan undangan', duration:'30 menit',
+        objective:'Siswa mampu menyatakan rencana, membuat janji, dan menerima atau menolak undangan.',
+        phrases:[['Je vais étudier à Paris l’année prochaine.','Saya akan belajar di Paris tahun depan.'],['Tu veux venir au cinéma samedi ?','Mau datang ke bioskop hari Sabtu?'],['Je suis désolé, je ne suis pas libre.','Maaf, saya tidak senggang.'],['On pourrait se retrouver à quinze heures.','Kita bisa bertemu pukul tiga sore.'],['D’accord, ça me va.','Baik, itu cocok untuk saya.']],
+        grammar:'<strong>Futur proche</strong><p>Rencana dekat dibentuk dengan <em>aller + infinitif</em>: je vais partir, nous allons étudier.</p>'
+      },
+
+      {
+        id:'n3-opinion', level:3, icon:'🗣️', title:'Donner son opinion', subtitle:'Pendapat dan argumentasi', duration:'40 menit',
+        objective:'Siswa mampu menyampaikan pendapat, persetujuan, keberatan, dan alasan.',
+        phrases:[['À mon avis, cette solution est efficace.','Menurut saya, solusi ini efektif.'],['Je suis tout à fait d’accord.','Saya sangat setuju.'],['Je ne partage pas ce point de vue.','Saya tidak sependapat dengan sudut pandang itu.'],['D’une part..., d’autre part...','Di satu sisi..., di sisi lain...'],['Ce qui me semble important, c’est...','Yang tampak penting bagi saya adalah...']],
+        grammar:'<strong>Konektor argumentatif</strong><p>Susun alasan dengan <em>tout d’abord, ensuite, pourtant, en revanche, donc, par conséquent</em>.</p>'
+      },
+      {
+        id:'n3-technology', level:3, icon:'💻', title:'Médias et technologie', subtitle:'Dunia digital', duration:'40 menit',
+        objective:'Siswa mampu membahas manfaat, risiko, dan kebiasaan penggunaan teknologi.',
+        phrases:[['Les réseaux sociaux facilitent la communication.','Media sosial memudahkan komunikasi.'],['Il faut protéger ses données personnelles.','Kita harus melindungi data pribadi.'],['Je passe moins de temps en ligne qu’avant.','Saya menghabiskan lebih sedikit waktu daring daripada sebelumnya.'],['Cette application permet d’apprendre plus efficacement.','Aplikasi ini memungkinkan belajar lebih efektif.'],['Bien que ce soit pratique, il existe des risques.','Walaupun praktis, terdapat risiko.']],
+        grammar:'<strong>Subjonctif setelah bien que</strong><p><em>Bien que</em> diikuti subjonctif untuk menyatakan pertentangan: bien que ce <em>soit</em> utile.</p>'
+      },
+      {
+        id:'n3-environment', level:3, icon:'🌿', title:'L’environnement', subtitle:'Isu dan solusi lingkungan', duration:'40 menit',
+        objective:'Siswa mampu menjelaskan masalah lingkungan dan mengusulkan tindakan.',
+        phrases:[['Le changement climatique affecte notre quotidien.','Perubahan iklim memengaruhi kehidupan kita.'],['Il est essentiel que nous réduisions les déchets.','Penting agar kita mengurangi sampah.'],['On devrait privilégier les transports publics.','Kita sebaiknya mengutamakan transportasi umum.'],['Si chacun agissait, la situation s’améliorerait.','Jika semua orang bertindak, situasinya akan membaik.'],['Cette initiative a été lancée par les élèves.','Inisiatif ini diluncurkan oleh para siswa.']],
+        grammar:'<strong>Hipotesis si + imparfait</strong><p>Untuk situasi hipotetis: <em>si + imparfait</em>, lalu <em>conditionnel présent</em>: Si nous recyclions, nous produirions moins de déchets.</p>'
+      },
+      {
+        id:'n3-orientation', level:3, icon:'🎓', title:'Études et orientation', subtitle:'Pilihan studi dan karier', duration:'40 menit',
+        objective:'Siswa mampu menjelaskan minat, kemampuan, tujuan studi, dan rencana karier.',
+        phrases:[['J’aimerais poursuivre mes études à l’étranger.','Saya ingin melanjutkan studi di luar negeri.'],['Cette formation correspond à mes intérêts.','Program ini sesuai dengan minat saya.'],['Je me renseigne sur les conditions d’admission.','Saya mencari informasi tentang syarat penerimaan.'],['Mon objectif est de devenir ingénieur.','Tujuan saya adalah menjadi insinyur.'],['Si j’étais accepté, je déménagerais.','Jika diterima, saya akan pindah.']],
+        grammar:'<strong>Conditionnel présent</strong><p>Gunakan conditionnel untuk keinginan sopan, kemungkinan, atau akibat hipotesis: j’aimerais, je pourrais, je choisirais.</p>'
+      },
+      {
+        id:'n3-culture', level:3, icon:'🎭', title:'Culture et société', subtitle:'Budaya dan kehidupan sosial', duration:'40 menit',
+        objective:'Siswa mampu membandingkan praktik budaya dan menanggapi perbedaan secara bernuansa.',
+        phrases:[['Cette tradition remonte au XIXe siècle.','Tradisi ini berasal dari abad ke-19.'],['Les habitudes varient selon les régions.','Kebiasaan berbeda menurut wilayah.'],['Ce film aborde la question de l’identité.','Film ini membahas isu identitas.'],['J’ai été surpris par cette coutume.','Saya terkejut dengan kebiasaan ini.'],['Cela m’a permis de mieux comprendre la société.','Hal itu memungkinkan saya memahami masyarakat dengan lebih baik.']],
+        grammar:'<strong>Pronom relatif</strong><p><em>Qui</em> menggantikan subjek, <em>que</em> objek langsung, dan <em>dont</em> pelengkap dengan <em>de</em>.</p>'
+      },
+      {
+        id:'n3-debate', level:3, icon:'⚖️', title:'Débattre et convaincre', subtitle:'Debat terstruktur', duration:'45 menit',
+        objective:'Siswa mampu menyusun argumen, memberi contoh, menanggapi lawan bicara, dan membuat kesimpulan.',
+        phrases:[['Permettez-moi de préciser mon argument.','Izinkan saya memperjelas argumen saya.'],['Je comprends votre point de vue, cependant...','Saya memahami sudut pandang Anda, namun...'],['Prenons un exemple concret.','Mari ambil contoh konkret.'],['Cette proposition aurait plusieurs avantages.','Usulan ini akan memiliki beberapa keuntungan.'],['Pour conclure, il faudrait trouver un compromis.','Sebagai kesimpulan, perlu mencari kompromi.']],
+        grammar:'<strong>Nuansa dan modalitas</strong><p>Gunakan conditionnel untuk menjaga kehati-hatian: <em>cela pourrait</em>, <em>il faudrait</em>, <em>on devrait</em>.</p>'
+      }
+    ];
+
+    const vocabulary = [
+      {id:'n1-bonjour',level:1,fr:'Bonjour',idn:'Selamat pagi/siang',ex:'Bonjour, madame !'},
+      {id:'n1-merci',level:1,fr:'Merci',idn:'Terima kasih',ex:'Merci beaucoup.'},
+      {id:'n1-ecole',level:1,fr:'École',idn:'Sekolah',ex:'Je vais à l’école.'},
+      {id:'n1-ami',level:1,fr:'Ami / Amie',idn:'Teman',ex:'C’est mon amie.'},
+      {id:'n1-famille',level:1,fr:'Famille',idn:'Keluarga',ex:'Voici ma famille.'},
+      {id:'n1-manger',level:1,fr:'Manger',idn:'Makan',ex:'J’aime manger.'},
+      {id:'n1-boire',level:1,fr:'Boire',idn:'Minum',ex:'Je voudrais boire.'},
+      {id:'n1-livre',level:1,fr:'Livre',idn:'Buku',ex:'C’est un livre.'},
+      {id:'n1-aujourdhui',level:1,fr:'Aujourd’hui',idn:'Hari ini',ex:'Aujourd’hui, j’étudie.'},
+      {id:'n1-demain',level:1,fr:'Demain',idn:'Besok',ex:'À demain !'},
+      {id:'n1-heure',level:1,fr:'Heure',idn:'Jam/waktu',ex:'Quelle heure est-il ?'},
+      {id:'n1-heureux',level:1,fr:'Heureux / Heureuse',idn:'Bahagia',ex:'Je suis heureuse.'},
+
+      {id:'n2-billet',level:2,fr:'Un billet',idn:'Tiket',ex:'Je voudrais un billet pour Lyon.'},
+      {id:'n2-retard',level:2,fr:'En retard',idn:'Terlambat',ex:'Le train est en retard.'},
+      {id:'n2-taille',level:2,fr:'La taille',idn:'Ukuran',ex:'Quelle taille faites-vous ?'},
+      {id:'n2-essayer',level:2,fr:'Essayer',idn:'Mencoba',ex:'Je peux essayer cette veste ?'},
+      {id:'n2-douleur',level:2,fr:'Une douleur',idn:'Rasa sakit',ex:'J’ai une douleur au dos.'},
+      {id:'n2-reposer',level:2,fr:'Se reposer',idn:'Beristirahat',ex:'Vous devez vous reposer.'},
+      {id:'n2-loyer',level:2,fr:'Le loyer',idn:'Sewa',ex:'Le loyer est élevé.'},
+      {id:'n2-quartier',level:2,fr:'Le quartier',idn:'Lingkungan/kawasan',ex:'Mon quartier est calme.'},
+      {id:'n2-souvenir',level:2,fr:'Un souvenir',idn:'Kenangan/oleh-oleh',ex:'J’ai acheté un souvenir.'},
+      {id:'n2-sejour',level:2,fr:'Un séjour',idn:'Masa tinggal/liburan',ex:'Nous avons passé un bon séjour.'},
+      {id:'n2-rendezvous',level:2,fr:'Un rendez-vous',idn:'Janji/pertemuan',ex:'J’ai un rendez-vous à quinze heures.'},
+      {id:'n2-disponible',level:2,fr:'Disponible',idn:'Tersedia/senggang',ex:'Je suis disponible samedi.'},
+
+      {id:'n3-enjeu',level:3,fr:'Un enjeu',idn:'Isu/tantangan penting',ex:'C’est un enjeu majeur.'},
+      {id:'n3-pointdevue',level:3,fr:'Un point de vue',idn:'Sudut pandang',ex:'Je respecte votre point de vue.'},
+      {id:'n3-pourtant',level:3,fr:'Pourtant',idn:'Namun demikian',ex:'C’est utile, pourtant cela coûte cher.'},
+      {id:'n3-donnee',level:3,fr:'Une donnée',idn:'Data',ex:'Il faut protéger ses données.'},
+      {id:'n3-fiable',level:3,fr:'Fiable',idn:'Dapat dipercaya',ex:'Cette source est fiable.'},
+      {id:'n3-dechet',level:3,fr:'Un déchet',idn:'Sampah/limbah',ex:'Nous réduisons nos déchets.'},
+      {id:'n3-durable',level:3,fr:'Durable',idn:'Berkelanjutan',ex:'Il faut une solution durable.'},
+      {id:'n3-demarche',level:3,fr:'Une démarche',idn:'Langkah/pendekatan',ex:'Cette démarche est intéressante.'},
+      {id:'n3-competence',level:3,fr:'Une compétence',idn:'Keterampilan',ex:'Cette formation développe des compétences.'},
+      {id:'n3-admission',level:3,fr:'L’admission',idn:'Penerimaan',ex:'Les conditions d’admission sont strictes.'},
+      {id:'n3-nuance',level:3,fr:'Une nuance',idn:'Nuansa/perbedaan halus',ex:'Il faut apporter une nuance.'},
+      {id:'n3-compromis',level:3,fr:'Un compromis',idn:'Kompromi',ex:'Ils ont trouvé un compromis.'}
+    ];
+
+    const dialogues = {
+      1: [
+        {
+          id:'school', label:'Berkenalan di sekolah',
+          lines:[['Léa','Bonjour ! Je m’appelle Léa. Et toi ?','Halo! Nama saya Léa. Kamu?','left'],['Rafi','Salut ! Moi, c’est Rafi. Enchanté.','Hai! Saya Rafi. Senang berkenalan.','right'],['Léa','Tu es dans quelle classe ?','Kamu di kelas berapa?','left'],['Rafi','Je suis en classe de seconde.','Saya kelas sepuluh.','right']],
+          prompt:'Respons yang paling tepat untuk “Enchanté” adalah:', choices:['À tes souhaits !','Enchantée !','Bon appétit !'], answer:1
+        },
+        {
+          id:'cafe', label:'Memesan di kafe',
+          lines:[['Serveur','Bonjour, vous désirez ?','Selamat siang, Anda ingin apa?','left'],['Client','Je voudrais un chocolat chaud, s’il vous plaît.','Saya ingin cokelat panas, tolong.','right'],['Serveur','Et avec ceci ?','Dan tambahan lainnya?','left'],['Client','Un croissant. C’est tout, merci.','Sebuah croissant. Itu saja, terima kasih.','right']],
+          prompt:'Ungkapan sopan untuk memesan adalah:', choices:['Je voudrais...','Donne-moi...','Je déteste...'], answer:0
+        },
+        {
+          id:'direction', label:'Menanyakan arah',
+          lines:[['Touriste','Excusez-moi, où est la gare ?','Permisi, di mana stasiun?','left'],['Habitant','Allez tout droit, puis tournez à gauche.','Jalan lurus, lalu belok kiri.','right'],['Touriste','C’est loin ?','Apakah jauh?','left'],['Habitant','Non, c’est à cinq minutes.','Tidak, sekitar lima menit.','right']],
+          prompt:'Arti “tournez à gauche” adalah:', choices:['Belok kanan','Jalan lurus','Belok kiri'], answer:2
+        }
+      ],
+      2: [
+        {
+          id:'hotel', label:'Check-in di hotel',
+          lines:[['Réceptionniste','Bonsoir, vous avez une réservation ?','Selamat malam, Anda punya reservasi?','left'],['Client','Oui, au nom de Pratama, pour deux nuits.','Ya, atas nama Pratama, untuk dua malam.','right'],['Réceptionniste','Votre chambre se trouve au troisième étage.','Kamar Anda berada di lantai tiga.','left'],['Client','Le petit déjeuner est-il compris ?','Apakah sarapan sudah termasuk?','right']],
+          prompt:'“Au nom de Pratama” digunakan untuk...', choices:['Menanyakan harga','Menyebutkan nama reservasi','Meminta sarapan'], answer:1
+        },
+        {
+          id:'pharmacy', label:'Berkonsultasi di apotek',
+          lines:[['Pharmacien','Qu’est-ce qui vous arrive ?','Apa yang Anda alami?','left'],['Client','J’ai mal à la gorge depuis hier.','Tenggorokan saya sakit sejak kemarin.','right'],['Pharmacien','Prenez ces pastilles trois fois par jour.','Minum tablet hisap ini tiga kali sehari.','left'],['Client','Merci. Est-ce que je dois éviter les boissons froides ?','Terima kasih. Apakah saya harus menghindari minuman dingin?','right']],
+          prompt:'Kata “depuis” menunjukkan...', choices:['Durasi yang masih berlangsung','Tujuan perjalanan','Perbandingan ukuran'], answer:0
+        },
+        {
+          id:'clothes', label:'Membeli pakaian',
+          lines:[['Vendeuse','Je peux vous aider ?','Bisa saya bantu?','left'],['Client','Je cherche un pantalon bleu en taille M.','Saya mencari celana biru ukuran M.','right'],['Vendeuse','Vous pouvez l’essayer dans la cabine.','Anda bisa mencobanya di ruang ganti.','left'],['Client','Il me va bien. Je vais le prendre.','Ini cocok untuk saya. Saya akan membelinya.','right']],
+          prompt:'Pronom “le” pada “je vais le prendre” menggantikan...', choices:['La vendeuse','Le pantalon','La cabine'], answer:1
+        }
+      ],
+      3: [
+        {
+          id:'digital', label:'Diskusi media sosial',
+          lines:[['Nadia','À mon avis, les réseaux sociaux sont utiles pour apprendre.','Menurut saya, media sosial berguna untuk belajar.','left'],['Thomas','Je suis d’accord, mais ils peuvent aussi distraire les élèves.','Saya setuju, tetapi juga dapat mengalihkan perhatian siswa.','right'],['Nadia','C’est vrai. Il faudrait apprendre à mieux gérer son temps.','Benar. Kita perlu belajar mengatur waktu dengan lebih baik.','left'],['Thomas','Oui, un usage raisonnable serait un bon compromis.','Ya, penggunaan yang wajar akan menjadi kompromi yang baik.','right']],
+          prompt:'Ungkapan yang memperkenalkan keberatan adalah...', choices:['À mon avis','Je suis d’accord, mais...','C’est vrai'], answer:1
+        },
+        {
+          id:'orientation', label:'Wawancara orientasi studi',
+          lines:[['Conseillère','Quel domaine vous intéresse le plus ?','Bidang apa yang paling menarik bagi Anda?','left'],['Élève','J’aimerais travailler dans les énergies renouvelables.','Saya ingin bekerja di bidang energi terbarukan.','right'],['Conseillère','Dans ce cas, une formation scientifique vous conviendrait.','Dalam hal itu, program sains akan cocok untuk Anda.','left'],['Élève','Je vais me renseigner sur les conditions d’admission.','Saya akan mencari informasi tentang syarat penerimaan.','right']],
+          prompt:'Bentuk “vous conviendrait” menyatakan...', choices:['Perintah keras','Saran atau kemungkinan','Kejadian masa lalu'], answer:1
+        },
+        {
+          id:'environment', label:'Debat lingkungan sekolah',
+          lines:[['Déléguée','Notre lycée produit trop de déchets plastiques.','Sekolah kita menghasilkan terlalu banyak sampah plastik.','left'],['Élève','On pourrait installer davantage de fontaines à eau.','Kita bisa memasang lebih banyak air mancur minum.','right'],['Déléguée','Bonne idée. Cela réduirait l’achat de bouteilles.','Ide bagus. Itu akan mengurangi pembelian botol.','left'],['Élève','Il faudrait aussi sensibiliser les nouveaux élèves.','Kita juga perlu meningkatkan kesadaran siswa baru.','right']],
+          prompt:'Conditionnel digunakan dalam dialog terutama untuk...', choices:['Mengusulkan solusi secara halus','Menyatakan fakta ilmiah pasti','Menceritakan kebiasaan masa lalu'], answer:0
+        }
+      ]
+    };
+
+    const quizData = {
+      1: [
+        {q:'Apa arti “Bonjour” dalam konteks siang hari?',options:['Selamat tinggal','Selamat siang','Sampai besok','Permisi'],answer:1,exp:'“Bonjour” digunakan untuk menyapa pada pagi hingga sore hari.'},
+        {q:'Lengkapi: Je ___ seize ans.',options:['suis','ai','as','est'],answer:1,exp:'Umur menggunakan verba avoir: j’ai seize ans.'},
+        {q:'Ungkapan paling sopan untuk memesan minuman adalah...',options:['Je veux un café.','Un café !','Je voudrais un café, s’il vous plaît.','Tu bois un café.'],answer:2,exp:'“Je voudrais... s’il vous plaît” merupakan permintaan sopan.'},
+        {q:'“Ma sœur” berarti...',options:['Ayah saya','Saudara perempuan saya','Ibu saya','Saudara laki-laki saya'],answer:1,exp:'Sœur berarti saudara perempuan.'},
+        {q:'Kalimat negatif yang benar adalah...',options:['Je pas aime le sport.','Je n’aime pas le sport.','Je ne pas aime le sport.','Je aime ne pas le sport.'],answer:1,exp:'Negasi mengapit verba: ne/n’ + verba + pas.'},
+        {q:'“À bientôt !” digunakan untuk...',options:['Mengucapkan selamat makan','Mengucapkan sampai segera','Menanyakan kabar','Mengucapkan maaf'],answer:1,exp:'“À bientôt” berarti sampai segera.'},
+        {q:'Bentuk “être” untuk subjek nous adalah...',options:['êtes','sommes','sont','avons'],answer:1,exp:'Konjugasinya: nous sommes.'},
+        {q:'Apa arti “Où est la bibliothèque ?”',options:['Kapan perpustakaan buka?','Siapa di perpustakaan?','Di mana perpustakaan?','Apakah ini perpustakaan?'],answer:2,exp:'Où berarti di mana.'}
+      ],
+      2: [
+        {q:'Pilih bentuk passé composé yang benar untuk subjek perempuan: “Elle ___ à Paris.”',options:['a allé','est allée','est allé','a allée'],answer:1,exp:'Aller menggunakan être dan partisip menyesuaikan subjek: elle est allée.'},
+        {q:'“Je la prends” — kata “la” menggantikan...',options:['Benda feminin tunggal','Benda maskulin tunggal','Orang jamak','Tempat'],answer:0,exp:'La adalah pronom objek langsung feminin tunggal.'},
+        {q:'Ungkapan saran yang lebih halus adalah...',options:['Reposez-vous !','Vous devriez vous reposer.','Vous reposez.','Vous êtes reposé.'],answer:1,exp:'Conditionnel “devriez” membuat saran terdengar lebih halus.'},
+        {q:'Lengkapi perbandingan: “Mon quartier est ___ calme que le centre.”',options:['plus','très','beaucoup','assez de'],answer:0,exp:'Struktur perbandingan: plus + adjektiva + que.'},
+        {q:'Kalimat yang memberi latar keadaan masa lalu adalah...',options:['Il faisait beau.','Il a fait ses devoirs.','Il va partir.','Il partirait.'],answer:0,exp:'Imparfait digunakan untuk deskripsi atau latar masa lalu.'},
+        {q:'“Nous allons voyager” menggunakan...',options:['Futur proche','Passé composé','Imparfait','Conditionnel'],answer:0,exp:'Aller terkonjugasi + infinitif membentuk futur proche.'},
+        {q:'Apa arti “Le train a du retard” ?',options:['Kereta sudah tiba','Kereta terlambat','Kereta dibatalkan','Kereta penuh'],answer:1,exp:'Avoir du retard berarti mengalami keterlambatan.'},
+        {q:'Respons tepat untuk menolak undangan dengan sopan adalah...',options:['Non !','Je déteste ça.','Je suis désolé, je ne suis pas libre.','Tu ne viens pas.'],answer:2,exp:'Permintaan maaf dan alasan singkat membuat penolakan tetap sopan.'}
+      ],
+      3: [
+        {q:'Konektor yang paling tepat untuk menunjukkan pertentangan adalah...',options:['donc','pourtant','d’abord','par conséquent'],answer:1,exp:'Pourtant berarti “namun demikian”.'},
+        {q:'Lengkapi: “Bien que ce ___ pratique, il y a des risques.”',options:['est','sera','soit','était'],answer:2,exp:'Bien que diikuti subjonctif: soit.'},
+        {q:'Struktur hipotesis yang benar adalah...',options:['Si nous agirons, la situation change.','Si nous agissions, la situation changerait.','Si nous agirions, la situation changeait.','Si nous avons agi, elle changerait.'],answer:1,exp:'Hipotesis kini: si + imparfait, conditionnel présent.'},
+        {q:'“Il faudrait” digunakan untuk...',options:['Menyatakan perintah mutlak','Memberi rekomendasi bernuansa','Menceritakan masa lalu','Menyatakan kepastian'],answer:1,exp:'Conditionnel membuat rekomendasi lebih hati-hati.'},
+        {q:'Pronom relatif untuk menggantikan objek langsung adalah...',options:['qui','que','dont','où'],answer:1,exp:'Que menggantikan objek langsung dalam klausa relatif.'},
+        {q:'Kalimat yang menyampaikan pendapat pribadi adalah...',options:['Le train part à huit heures.','À mon avis, cette mesure est utile.','Fermez la porte.','Il pleuvait hier.'],answer:1,exp:'À mon avis memperkenalkan pendapat pribadi.'},
+        {q:'“Cette source est fiable” berarti...',options:['Sumber ini populer','Sumber ini dapat dipercaya','Sumber ini berbayar','Sumber ini panjang'],answer:1,exp:'Fiable berarti dapat dipercaya atau andal.'},
+        {q:'Ungkapan terbaik untuk menanggapi lawan bicara secara diplomatis adalah...',options:['Vous avez tort.','C’est impossible.','Je comprends votre point de vue, cependant...','Taisez-vous.'],answer:2,exp:'Ungkapan itu mengakui pandangan lawan sebelum menyampaikan keberatan.'}
+      ]
+    };
+
+    const pronunciationTargets = {
+      1:["Bonjour, je m'appelle Sophie.","J'habite à Jakarta.","Je voudrais un croissant, s'il vous plaît.","Comment allez-vous aujourd'hui ?"],
+      2:["Je suis arrivé à la gare avec vingt minutes d'avance.","Vous devriez vous reposer pendant quelques jours.","L'été dernier, nous avons visité plusieurs musées.","On pourrait se retrouver devant le cinéma à quinze heures."],
+      3:["À mon avis, cette proposition présente plusieurs avantages.","Bien que cette application soit pratique, il faut protéger ses données.","Si chacun réduisait ses déchets, la situation s'améliorerait.","Je comprends votre point de vue, cependant je ne partage pas cette conclusion."]
+    };
+
+    const defaultProgress = {
+      completed:[], mastered:[], points:0,
+      lastScores:{1:null,2:null,3:null}, streak:1, currentLevel:1
+    };
+
+    const storage = {
+      memory:null,
+      read() {
+        try { return localStorage.getItem('bonjourProgress'); }
+        catch (_) { return this.memory; }
+      },
+      write(value) {
+        this.memory=value;
+        try { localStorage.setItem('bonjourProgress', value); }
+        catch (_) { /* Fallback memori untuk browser dengan penyimpanan diblokir. */ }
+      }
+    };
+    let stored = JSON.parse(storage.read() || 'null');
+    let progress = stored ? {...defaultProgress, ...stored} : {...defaultProgress};
+    progress.lastScores = {...defaultProgress.lastScores, ...(progress.lastScores || {})};
+
+    // Migration from the original one-level version.
+    if (typeof progress.lastScore === 'number' && progress.lastScores[1] === null) {
+      progress.lastScores[1] = progress.lastScore;
+    }
+    const oldModuleMap = {
+      salutations:'n1-salutations', identity:'n1-identity', family:'n1-family',
+      school:'n1-school', routine:'n1-routine', cafe:'n1-cafe'
+    };
+    progress.completed = [...new Set((progress.completed || []).map(id => oldModuleMap[id] || id))];
+    const levelOneVocabulary = vocabulary.filter(v => v.level === 1);
+    progress.mastered = [...new Set((progress.mastered || []).map(item =>
+      typeof item === 'number' && levelOneVocabulary[item] ? levelOneVocabulary[item].id : item
+    ).filter(Boolean))];
+
+    let currentLevel = Number(progress.currentLevel) || 1;
+    let currentLesson = 0, currentCard = 0, pronunciationIndex = 0;
+    let quizState = {index:0,score:0,locked:false,level:currentLevel};
+    let translationsVisible = true;
+
+    const $ = id => document.getElementById(id);
+    const getModules = (level=currentLevel) => modules.filter(m => m.level === Number(level));
+    const getVocabulary = (level=currentLevel) => vocabulary.filter(v => v.level === Number(level));
+    const getDialogues = (level=currentLevel) => dialogues[Number(level)];
+    const getQuiz = (level=currentLevel) => quizData[Number(level)];
+    const getTargets = (level=currentLevel) => pronunciationTargets[Number(level)];
+    const getLevelScore = level => progress.lastScores[Number(level)];
+
+    const save = () => {
+      progress.currentLevel = currentLevel;
+      storage.write(JSON.stringify(progress));
+      updateDashboard();
+    };
+    const toast = msg => {
+      const t=$('toast'); t.textContent=msg; t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'),2200);
+    };
+
+    function speak(text, rate=.85) {
+      if (!('speechSynthesis' in window)) return toast('Fitur audio tidak didukung browser ini.');
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang='fr-FR'; utter.rate=rate;
+      speechSynthesis.speak(utter);
+    }
+
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+      $('sidebar').classList.remove('open'); $('overlay').classList.remove('show');
+      window.scrollTo({top:0,behavior:'smooth'});
+      if(id==='progress') renderProgress();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+    document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+    $('mobileMenu').addEventListener('click',()=>{$('sidebar').classList.add('open');$('overlay').classList.add('show');});
+    $('overlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show');});
+
+    function levelProgress(level) {
+      const levelModules=getModules(level), levelVocab=getVocabulary(level);
+      const completed=levelModules.filter(m=>progress.completed.includes(m.id)).length;
+      const mastered=levelVocab.filter(v=>progress.mastered.includes(v.id)).length;
+      const lessonPct=completed/levelModules.length*100;
+      const vocabPct=mastered/levelVocab.length*100;
+      const quizPct=getLevelScore(level)||0;
+      return {
+        completed, mastered,
+        percent:Math.round(lessonPct*.55+vocabPct*.25+quizPct*.2)
+      };
+    }
+
+    function setLevel(level, announce=true) {
+      currentLevel=Number(level);
+      currentLesson=0; currentCard=0; pronunciationIndex=0;
+      quizState={index:0,score:0,locked:false,level:currentLevel};
+      $('levelSelect').value=String(currentLevel);
+      renderLevelUI();
+      renderLessonMenu(); renderLesson(); renderFlash();
+      populateDialogueSelect(); renderDialogue();
+      setPronunciationTarget(); renderQuiz(); renderProgress();
+      save();
+      if(announce) toast(`${levelInfo[currentLevel].label} · ${levelInfo[currentLevel].cefr} dipilih.`);
+    }
+
+    function renderLevelUI() {
+      const info=levelInfo[currentLevel];
+      $('userLevel').textContent=`${info.label} · ${info.cefr}`;
+      $('heroEyebrow').textContent=`${info.label} · ${info.cefr} ${info.name}`;
+      $('heroTitle').textContent=info.title;
+      $('heroDescription').textContent=info.description;
+      $('moduleHeading').textContent=`Modul ${info.label}`;
+      $('moduleSubheading').textContent=info.goal;
+      $('lessonsSub').textContent=`Enam modul ${info.label} (${info.cefr}) untuk siswa SMA.`;
+      $('vocabularySub').textContent=`Kosakata ${info.label} (${info.cefr}). Klik kartu untuk melihat arti dan contoh.`;
+      $('dialogueSub').textContent=`Dialog ${info.label} (${info.cefr}) dalam situasi yang sesuai tingkat kemampuan.`;
+      $('pronunciationSub').textContent=`Latihan kalimat dan kelancaran ${info.label} (${info.cefr}).`;
+      $('quizSub').textContent=`Uji kompetensi ${info.label} (${info.cefr}): kosakata, tata bahasa, dan komunikasi.`;
+    }
+
+    function renderLevelOverview() {
+      $('levelOverview').innerHTML=Object.entries(levelInfo).map(([level,info])=>{
+        const lp=levelProgress(level);
+        return `<button class="level-card ${Number(level)===currentLevel?'active':''}" onclick="setLevel(${level})">
+          <div class="level-card-top">
+            <span class="level-number">${level}</span>
+            <span class="level-badge">${info.cefr} · ${info.name}</span>
+          </div>
+          <h3>${info.label}</h3>
+          <p>${info.goal}</p>
+          <div class="level-mini-progress">
+            <div class="progress-track" style="background:#e9eef7"><div class="progress-fill" style="width:${lp.percent}%;background:var(--blue)"></div></div>
+            <small>${lp.percent}% selesai</small>
+          </div>
+        </button>`;
+      }).join('');
+    }
+
+    function renderDashboardModules() {
+      const levelModules=getModules();
+      $('dashboardModules').innerHTML=levelModules.map((m,i)=>`
+        <article class="card module-card">
+          <div class="module-head"><div class="module-icon">${m.icon}</div><span class="tag">${progress.completed.includes(m.id)?'SELESAI':levelInfo[m.level].cefr}</span></div>
+          <span class="level-badge">${levelInfo[m.level].label}</span>
+          <h3>${i+1}. ${m.title}</h3><p>${m.subtitle}</p>
+          <div class="module-meta"><span>⏱ ${m.duration}</span><span>${m.phrases.length} ungkapan</span></div>
+          <button class="btn ${progress.completed.includes(m.id)?'btn-green':'btn-soft'}" onclick="openLesson(${i})">${progress.completed.includes(m.id)?'Ulangi Materi':'Pelajari'}</button>
+        </article>`).join('');
+    }
+
+    function renderLessonMenu() {
+      const levelModules=getModules();
+      $('lessonMenu').innerHTML=levelModules.map((m,i)=>`<button class="${i===currentLesson?'active':''}" onclick="selectLesson(${i})">${m.icon} ${i+1}. ${m.title}</button>`).join('');
+    }
+
+    function renderLesson() {
+      const levelModules=getModules();
+      const m=levelModules[currentLesson] || levelModules[0];
+      if(!m) return;
+      $('lessonPanel').innerHTML=`
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:start">
+          <div><div class="tag" style="display:inline-block">${levelInfo[m.level].label.toUpperCase()} · ${levelInfo[m.level].cefr}</div><h3>${m.icon} ${m.title}</h3><p style="color:var(--muted)">${m.subtitle}</p></div>
+          <span style="color:var(--muted)">⏱ ${m.duration}</span>
+        </div>
+        <div class="objective"><strong>Tujuan Pembelajaran</strong><br>${m.objective}</div>
+        <h4>Ungkapan Utama</h4>
+        <div class="phrase-list">${m.phrases.map(p=>`<div class="phrase-row"><strong>${p[0]}</strong><span>${p[1]}</span><button class="icon-btn" onclick='speak(${JSON.stringify(p[0])})' aria-label="Dengarkan">🔊</button></div>`).join('')}</div>
+        <div class="grammar-box">${m.grammar}</div>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px">
+          <button class="btn btn-green" onclick="completeLesson('${m.id}')">✓ Tandai Selesai (+50 XP)</button>
+          <button class="btn btn-soft" onclick="selectLesson(Math.min(${levelModules.length-1},${currentLesson+1}))" ${currentLesson===levelModules.length-1?'disabled':''}>Berikutnya →</button>
+        </div>`;
+    }
+
+    window.setLevel=setLevel;
+    window.selectLesson=i=>{currentLesson=i;renderLessonMenu();renderLesson();};
+    window.openLesson=i=>{currentLesson=i;renderLessonMenu();renderLesson();showView('lessons');};
+    window.completeLesson=id=>{
+      if(!progress.completed.includes(id)){progress.completed.push(id);progress.points+=50;save();toast('Materi selesai. +50 XP');}
+      else toast('Materi ini sudah tercatat selesai.');
+      renderLessonMenu();renderLesson();renderDashboardModules();renderLevelOverview();
+    };
+    window.speak=speak;
+
+    function renderFlash() {
+      const levelVocab=getVocabulary();
+      const item=levelVocab[currentCard] || levelVocab[0];
+      if(!item) return;
+      $('flashFrench').textContent=item.fr;
+      $('flashIndo').textContent=item.idn;
+      $('flashExample').textContent=item.ex;
+      $('flashCard').classList.remove('flipped');
+      $('masterCard').textContent=progress.mastered.includes(item.id)?'✓ Sudah Dikuasai':'✓ Sudah Kuasai';
+      $('vocabList').innerHTML=levelVocab.map(v=>`<div class="vocab-item"><div><strong>${v.fr}</strong><br><small>${v.idn}</small></div><span>${progress.mastered.includes(v.id)?'✅':'○'}</span></div>`).join('');
+      const mastered=levelVocab.filter(v=>progress.mastered.includes(v.id)).length;
+      $('vocabCounter').textContent=`${mastered} dari ${levelVocab.length} kata dikuasai`;
+    }
+
+    $('flashCard').addEventListener('click',()=>$('flashCard').classList.toggle('flipped'));
+    $('flashCard').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('flashCard').classList.toggle('flipped');}});
+    $('prevCard').addEventListener('click',()=>{const list=getVocabulary();currentCard=(currentCard-1+list.length)%list.length;renderFlash();});
+    $('nextCard').addEventListener('click',()=>{const list=getVocabulary();currentCard=(currentCard+1)%list.length;renderFlash();});
+    $('speakCard').addEventListener('click',()=>speak(getVocabulary()[currentCard].fr));
+    $('masterCard').addEventListener('click',()=>{
+      const item=getVocabulary()[currentCard];
+      if(!progress.mastered.includes(item.id)){progress.mastered.push(item.id);progress.points+=10;save();toast('Kosakata dikuasai. +10 XP');}
+      renderFlash();renderLevelOverview();
+    });
+
+    function populateDialogueSelect() {
+      $('sceneSelect').innerHTML=getDialogues().map(d=>`<option value="${d.id}">${d.label}</option>`).join('');
+    }
+    function currentDialogue() {
+      return getDialogues().find(d=>d.id===$('sceneSelect').value) || getDialogues()[0];
+    }
+    function renderDialogue() {
+      const d=currentDialogue();
+      if(!d) return;
+      $('dialogueScene').innerHTML=d.lines.map(l=>`<div class="bubble ${l[3]}"><span class="speaker">${l[0]}</span>${l[1]}<div class="translation" style="display:${translationsVisible?'block':'none'}">${l[2]}</div></div>`).join('');
+      $('responseBox').innerHTML=`<strong>${d.prompt}</strong><div class="answers" style="margin-bottom:0">${d.choices.map((c,i)=>`<button class="answer-btn" onclick="checkDialogue(this,${i},${d.answer})">${c}</button>`).join('')}</div>`;
+    }
+    $('sceneSelect').addEventListener('change',renderDialogue);
+    $('toggleTranslation').addEventListener('click',()=>{translationsVisible=!translationsVisible;renderDialogue();});
+    $('playDialogue').addEventListener('click',()=>{
+      const d=currentDialogue();
+      if(!('speechSynthesis' in window)) return toast('Fitur audio tidak didukung browser ini.');
+      speechSynthesis.cancel();
+      d.lines.forEach(l=>{const u=new SpeechSynthesisUtterance(l[1]);u.lang='fr-FR';u.rate=currentLevel===3?.8:.84;speechSynthesis.speak(u);});
+    });
+    window.checkDialogue=(btn,choice,answer)=>{
+      btn.parentElement.querySelectorAll('button').forEach((b,i)=>{b.disabled=true;if(i===answer)b.classList.add('correct');});
+      if(choice===answer){progress.points+=15;save();toast('Respons tepat. +15 XP');}else btn.classList.add('wrong');
+    };
+
+    function setPronunciationTarget() {
+      $('pronunciationTarget').textContent=getTargets()[pronunciationIndex];
+    }
+    $('listenTarget').addEventListener('click',()=>speak(getTargets()[pronunciationIndex],currentLevel===3?.74:.78));
+    $('nextTarget').addEventListener('click',()=>{
+      pronunciationIndex=(pronunciationIndex+1)%getTargets().length;
+      setPronunciationTarget();
+      $('recordStatus').textContent='Tekan “Mulai Rekam”, lalu ucapkan kalimat target.';
+    });
+    $('recordBtn').addEventListener('click',()=>{
+      const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!Recognition) return toast('Pengenalan suara belum didukung browser ini. Gunakan Chrome/Edge terbaru.');
+      const recognition=new Recognition();
+      recognition.lang='fr-FR';recognition.interimResults=false;recognition.maxAlternatives=1;
+      $('meter').classList.add('active');$('recordStatus').textContent='Mendengarkan...';
+      recognition.start();
+      recognition.onresult=e=>{
+        const said=e.results[0][0].transcript;
+        const target=getTargets()[pronunciationIndex];
+        const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z\s]/g,'').trim();
+        const a=normalize(said).split(/\s+/),b=normalize(target).split(/\s+/);
+        const hit=b.filter(w=>a.includes(w)).length;
+        const score=Math.round(hit/b.length*100);
+        $('recordStatus').innerHTML=`Terdengar: <strong>${said}</strong><br>Perkiraan kecocokan: <strong>${score}%</strong>`;
+        if(score>=70){progress.points+=20;save();toast('Pelafalan baik. +20 XP');}
+      };
+      recognition.onerror=()=>{$('recordStatus').textContent='Suara tidak berhasil dikenali. Coba lagi di tempat yang lebih tenang.';};
+      recognition.onend=()=>$('meter').classList.remove('active');
+    });
+
+    function renderQuiz() {
+      const questions=getQuiz(quizState.level);
+      const q=questions[quizState.index];
+      if(!q) return renderQuizResult();
+      $('quizCard').innerHTML=`
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px">
+          <span class="level-badge">${levelInfo[quizState.level].label} · ${levelInfo[quizState.level].cefr}</span>
+          <span style="color:var(--muted);font-size:13px">Skor: ${quizState.score}</span>
+        </div>
+        <div class="quiz-progress"><span>Soal ${quizState.index+1} dari ${questions.length}</span><span>${levelInfo[quizState.level].name}</span></div>
+        <div class="progress-track" style="background:#e9eef7"><div class="progress-fill" style="width:${quizState.index/questions.length*100}%;background:var(--blue)"></div></div>
+        <h3>${q.q}</h3>
+        <div class="answers">${q.options.map((o,i)=>`<button class="answer-btn" onclick="answerQuiz(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div>
+        <div class="feedback" id="quizFeedback"></div>
+        <div style="text-align:right"><button class="btn btn-blue" id="nextQuiz" onclick="nextQuiz()" disabled>Soal Berikutnya →</button></div>`;
+    }
+    window.answerQuiz=i=>{
+      if(quizState.locked)return;
+      quizState.locked=true;
+      const q=getQuiz(quizState.level)[quizState.index];
+      const buttons=document.querySelectorAll('#quizCard .answer-btn');
+      buttons.forEach((b,idx)=>{b.disabled=true;if(idx===q.answer)b.classList.add('correct');});
+      if(i===q.answer){quizState.score++;$('quizFeedback').textContent='Benar. '+q.exp;}
+      else{buttons[i].classList.add('wrong');$('quizFeedback').textContent='Belum tepat. '+q.exp;}
+      $('nextQuiz').disabled=false;
+      if(quizState.index===getQuiz(quizState.level).length-1)$('nextQuiz').textContent='Lihat Hasil →';
+    };
+    window.nextQuiz=()=>{quizState.index++;quizState.locked=false;renderQuiz();};
+    function renderQuizResult() {
+      const questions=getQuiz(quizState.level);
+      const pct=Math.round(quizState.score/questions.length*100);
+      progress.lastScores[quizState.level]=pct;
+      progress.points+=quizState.score*10;
+      save();
+      $('quizCard').innerHTML=`<div class="quiz-result">
+        <span class="level-badge">${levelInfo[quizState.level].label} · ${levelInfo[quizState.level].cefr}</span>
+        <div class="score-circle" style="--score-angle:${pct*3.6}deg;margin-top:18px"><strong>${pct}</strong></div>
+        <h2>${pct>=80?'Très bien !':pct>=60?'Bien joué !':'Continuez à pratiquer !'}</h2>
+        <p style="color:var(--muted)">Anda menjawab benar ${quizState.score} dari ${questions.length} soal.</p>
+        <button class="btn btn-blue" onclick="restartQuiz()">Ulangi Kuis</button>
+      </div>`;
+      renderLevelOverview();
+    }
+    window.restartQuiz=()=>{quizState={index:0,score:0,locked:false,level:currentLevel};renderQuiz();};
+
+    function updateDashboard() {
+      const selectedModules=getModules();
+      const selectedVocab=getVocabulary();
+      const completed=selectedModules.filter(m=>progress.completed.includes(m.id)).length;
+      const mastered=selectedVocab.filter(v=>progress.mastered.includes(v.id)).length;
+      const totalModules=modules.length;
+      const totalVocab=vocabulary.length;
+      const overallLesson=progress.completed.filter(id=>modules.some(m=>m.id===id)).length/totalModules*100;
+      const overallVocab=progress.mastered.filter(id=>vocabulary.some(v=>v.id===id)).length/totalVocab*100;
+      const scoreValues=Object.values(progress.lastScores).filter(v=>typeof v==='number');
+      const overallQuiz=scoreValues.length?scoreValues.reduce((a,b)=>a+b,0)/3:0;
+      const total=Math.round(overallLesson*.55+overallVocab*.25+overallQuiz*.2);
+      $('sideProgress').style.width=total+'%';
+      $('sideProgressText').textContent=total+'%';
+      $('statLessons').textContent=`${completed}/${selectedModules.length}`;
+      $('statWords').textContent=mastered;
+      $('statPoints').textContent=progress.points;
+      const currentScore=getLevelScore(currentLevel);
+      $('statScore').textContent=currentScore===null?'—':currentScore;
+      $('streakCount').textContent=progress.streak;
+      renderLevelUI();renderLevelOverview();renderDashboardModules();
+    }
+
+    function renderProgress() {
+      const selected=levelProgress(currentLevel);
+      const levelVocab=getVocabulary();
+      const currentScore=getLevelScore(currentLevel)||0;
+      const skills=[
+        ['Materi',Math.round(selected.completed/getModules().length*100)],
+        ['Kosakata',Math.round(selected.mastered/levelVocab.length*100)],
+        ['Pemahaman',currentScore],
+        ['Pelafalan',Math.min(100,Math.round(progress.points/12))]
+      ];
+      $('skillsChart').innerHTML=`<span class="level-badge">${levelInfo[currentLevel].label} · ${levelInfo[currentLevel].cefr}</span>`+
+        skills.map(s=>`<div class="skill-row"><strong>${s[0]}</strong><div class="skill-track"><div class="skill-fill" style="width:${s[1]}%"></div></div><span>${s[1]}%</span></div>`).join('');
+
+      $('levelProgressSummary').innerHTML=Object.entries(levelInfo).map(([level,info])=>{
+        const lp=levelProgress(level);
+        return `<button class="card level-summary-card ${Number(level)===currentLevel?'active':''}" onclick="setLevel(${level})">
+          <h3>${info.label} · ${info.cefr}</h3>
+          <p>${info.name}</p>
+          <div class="progress-track" style="background:#e9eef7"><div class="progress-fill" style="width:${lp.percent}%;background:var(--blue)"></div></div>
+          <small>${lp.completed}/6 modul · ${lp.mastered}/12 kata · ${lp.percent}%</small>
+        </button>`;
+      }).join('');
+
+      const badges=[
+        ['🌱','Premier Pas','Selesaikan 1 modul',progress.completed.length>=1],
+        ['📚','Lecteur','Kuasai 12 kata',progress.mastered.length>=12],
+        ['🥉','Niveau 1','Selesaikan semua modul A1',getModules(1).every(m=>progress.completed.includes(m.id))],
+        ['🥈','Niveau 2','Selesaikan semua modul A2',getModules(2).every(m=>progress.completed.includes(m.id))],
+        ['🥇','Niveau 3','Selesaikan semua modul B1',getModules(3).every(m=>progress.completed.includes(m.id))],
+        ['🏆','Francophone','Selesaikan seluruh 18 modul',progress.completed.length===modules.length]
+      ];
+      $('badgeGrid').innerHTML=badges.map(b=>`<div class="badge ${b[3]?'':'locked'}"><span>${b[0]}</span><strong>${b[1]}</strong><br><small style="color:var(--muted)">${b[2]}</small></div>`).join('');
+    }
+
+    $('levelSelect').addEventListener('change',e=>setLevel(e.target.value));
+    $('resetProgress').addEventListener('click',()=>{
+      if(confirm('Reset seluruh progres belajar pada semua niveau?')){
+        progress=JSON.parse(JSON.stringify(defaultProgress));
+        currentLevel=1;
+        setLevel(1,false);
+        toast('Progres seluruh niveau telah direset.');
+      }
+    });
+
+    $('levelSelect').value=String(currentLevel);
+    renderLevelUI();renderLessonMenu();renderLesson();renderFlash();
+    populateDialogueSelect();renderDialogue();setPronunciationTarget();
+    renderQuiz();updateDashboard();renderProgress();
+  </script>
+</body>
+</html>
